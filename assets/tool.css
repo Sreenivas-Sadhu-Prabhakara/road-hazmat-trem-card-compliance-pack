@@ -109,4 +109,6 @@ ul.warns li { border-left:4px solid var(--warn); background:var(--surface-2); co
   .pack { border:none; margin:0; padding:0; }
   .trem { break-before:page; break-inside:avoid; }
   .epanel, .tbl tr, .facts > div { break-inside:avoid; }
+  /* on paper the table is not stacked: break only between words, so "UN 1203" never prints as "120" / "3" */
+  .tbl th, .tbl td { overflow-wrap:break-word; }
 }

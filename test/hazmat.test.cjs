@@ -84,7 +84,7 @@ test("UN numbers are parsed strictly and a miss is loud", () => {
 test("a UN number with several rows needs an explicit choice, and a stale choice is refused", () => {
   const s = state();
   const p = H.buildPack(trip({ lines: [{ un: "1263", goodsId: "", qty: "200", unit: "L", packages: "10" }] }), s);
-  assert.ok(has(p.blockers, /has 2 rows/));
+  assert.ok(has(p.blockers, /has 3 rows/));
   const pg3 = s.goods.find((g) => g.un === "1263" && g.pg === "III");
   assert.deepEqual(H.buildPack(trip({ lines: [{ un: "1263", goodsId: pg3.id, qty: "200", unit: "L", packages: "10" }] }), s).blockers, []);
   const lpg = s.goods.find((g) => g.un === "1075");
@@ -216,6 +216,7 @@ test("seed rows match the UN Rev. 21 rows they were copied from", () => {
   assert.equal(by("1203").pg, "II");
   assert.equal(by("1830").cls, "8");
   assert.ok(by("1263", "III"));
+  assert.ok(by("1263", "I"), "Rev. 21 lists UN 1263 in PG I, II and III: offering only II and III misprints a PG I paint");
   R.SEED.forEach((r) => assert.ok(H.unClass(r.cls), r.un));
 });
 
@@ -238,4 +239,57 @@ test("dates: calendar-valid only, and day counts across a year end", () => {
   assert.equal(H.isDateTime("2027-01-05T24:00"), false);
   assert.equal(H.daysBetween("2026-12-29", "2027-01-09"), 11);
   assert.equal(H.fmtDate("2027-01-09"), "9 Jan 2027");
+});
+
+// Review 29 Dec 2026: a check answered with anything but "yes" (or "na" where the rule allows it) is not answered.
+test("checks: an unknown answer, or 'not applicable' on a rule for every vehicle, blocks the pack", () => {
+  const t = trip(); t.checks.spark = "no";
+  let p = H.buildPack(t, state());
+  assert.equal(p.canIssue, false);
+  assert.ok(has(p.blockers, /Check not answered: A spark arrester/));
+  t.checks.spark = "na";
+  p = H.buildPack(t, state());
+  assert.equal(p.canIssue, false);
+  assert.ok(has(p.blockers, /Not applicable is not an answer here: rule 129A/));
+  const bulk = trip(); bulk.checks.pkgLabel = "na"; bulk.checks.vlt = "na";
+  p = H.buildPack(bulk, state());
+  assert.equal(p.canIssue, true, "a bulk load may mark package labels not applicable");
+  assert.ok(has(p.warnings, /Marked not applicable/));
+  assert.deepEqual(R.CHECKS.filter((c) => c.na).map((c) => c.key), ["pkgLabel", "vlt"]);
+});
+
+test("unknown unit or numbering sent straight to the logic is refused", () => {
+  const p = H.buildPack(trip({ lines: [{ un: "1203", goodsId: "", qty: "100", unit: "constructor", packages: "" }] }), state());
+  assert.ok(has(p.blockers, /choose the unit/));
+  const s = state(); s.settings.numbering = "xyz";
+  assert.equal(H.buildPack(trip(), s).canIssue, false);
+});
+
+test("a hand-damaged backup is refused instead of crashing the page or printing 'undefined mm'", () => {
+  const bad = [
+    (s) => { s.trips.push(Object.assign(H.blankTrip("t1"), { lines: [null] })); },
+    (s) => { s.settings.figures.labelMm = "abc"; },
+    (s) => { delete s.settings.figures.classMm; },
+    (s) => { s.settings.confirmed.nameMm = "no"; },
+    (s) => { s.goods[0].name = 5; },
+    (s) => { s.goods[0].sub = ["zz"]; },
+    (s) => { s.trips.push(Object.assign(H.blankTrip("t1"), { status: "issued", snapshot: {} })); }
+  ];
+  bad.forEach((f, i) => { const s = H.defaults(); f(s); assert.equal(H.parseState(JSON.stringify(s)).ok, false, "case " + i); });
+  const st = state(), t = trip();
+  const good = H.defaults(); good.trips.push(H.issue(t, H.buildPack(t, st), "2027-01-04T09:00:00Z"));
+  assert.equal(H.parseState(JSON.stringify(good)).ok, true, "a real issued pack still loads");
+});
+
+test("the vehicle-tracking amendment is cited and stays unverified", () => {
+  const v = R.CHECKS.find((c) => c.key === "vlt");
+  assert.equal(v.unverified, true);
+  assert.match(v.rule, /129\(1\)\(v\)/);
+  assert.match(v.text, /G\.S\.R\. 617\(E\)/);
+});
+
+test("on paper, table cells break only between words (no UN number split mid-digit)", () => {
+  const css = require("node:fs").readFileSync(require("node:path").join(__dirname, "../assets/tool.css"), "utf8");
+  const print = css.slice(css.indexOf("@media print"));
+  assert.match(print, /\.tbl th, \.tbl td \{ overflow-wrap:break-word; \}/);
 });

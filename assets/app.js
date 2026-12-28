@@ -147,7 +147,7 @@
   function renderChecks() {
     var t = trip(), box = clear($("checks"));
     R.CHECKS.forEach(function (c) {
-      var s = el("select", { id: "c-" + c.key }, [opt("", "— not checked —", !t.checks[c.key]), opt("yes", "Yes, checked", t.checks[c.key] === "yes"), opt("na", "Not applicable to this trip", t.checks[c.key] === "na")]);
+      var s = el("select", { id: "c-" + c.key }, [opt("", "— not checked —", !t.checks[c.key]), opt("yes", "Yes, checked", t.checks[c.key] === "yes"), c.na ? opt("na", "Not applicable to this trip", t.checks[c.key] === "na") : null]);
       s.addEventListener("change", function () { t.checks[c.key] = s.value; save(); refreshPack(); });
       box.appendChild(el("div", { cls: "field check" + (c.unverified ? " unverified" : "") }, [
         el("label", { for: s.id }, [c.text, el("span", { cls: "hint", text: " · rule " + c.rule + (c.unverified ? " · unverified" : "") })]), s]));

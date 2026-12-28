@@ -2,8 +2,9 @@
    No DOM, no network. Browser global (window.HazRules) or CommonJS for node --test.
 
    CMVR = Central Motor Vehicles Rules, 1989, rules 9, 129 to 137 and Annexure V, as read on 29 Dec 2026 from the
-   older consolidated text at https://cgtransport.gov.in/Notification/CMVR_1989.pdf . Later amendments to rules
-   129 to 137 were looked for and not found, but not every notification could be opened: check a current copy.
+   older consolidated text at https://cgtransport.gov.in/Notification/CMVR_1989.pdf . That copy predates at least one
+   amendment: G.S.R. 617(E) of 3 Aug 2022 inserted rule 129(1)(v) (tracking device), see CHECKS. Others may exist:
+   check a current copy.
    UN = UN Recommendations on the Transport of Dangerous Goods, Model Regulations, Volume I, 21st revised edition
    (2019), read from https://digitallibrary.un.org/record/3830095/files/ST-SG-AC10-1r21e_Vol1_WEB.pdf . The
    current edition is the 24th (2025), which could not be downloaded: check seed rows against it. */
@@ -86,9 +87,11 @@
   var CARD_REQUIRED = ["hazard", "protective", "spillage", "fire", "firstAid"]; // "cargo" is the entry's name; "emergency" has fixed text
 
   // Per-trip checks. Route, timetable and the driver's licence are not here: they are fields the pack refuses without.
+  // `na`: the only checks a trip may answer "not applicable" (bulk carriage has no packages; the tracking rule is
+  // unread). Every other one is a rule for every goods carriage carrying dangerous goods, so only "yes" counts.
   var CHECKS = [
     { key: "vehLabel", rule: "129(1)(i), 130(4)", text: "The vehicle shows the class label of the goods, in the places shown in rule 134" },
-    { key: "pkgLabel", rule: "129(1)(ii), (iii)", text: "Every package shows its class label, and both labels where the goods present two hazards (the label list below)" },
+    { key: "pkgLabel", rule: "129(1)(ii), (iii)", na: true, text: "Every package shows its class label, and both labels where the goods present two hazards (the label list below)" },
     { key: "safetyEq", rule: "129(1)(iv)", text: "Safety equipment for preventing fire, explosion or escape of the goods is on board" },
     { key: "firstAid", rule: "131(1)(b), 132(1)(b)", text: "First-aid, safety equipment, tool box and antidotes needed to contain an accident are on board" },
     { key: "regn", rule: "131(1)(a), 132(1)(a)", text: "The vehicle has a valid registration to carry these goods and is safe for them" },
@@ -100,8 +103,8 @@
     { key: "sticker", rule: "134(2)", text: "A sticker for the goods carried on this trip is displayed" },
     { key: "instructed", rule: "135", text: "The driver has been instructed on these goods, their risks, precautions and emergency action" },
     { key: "report", rule: "136", text: "The driver knows to report an accident to the nearest police station at once and to inform the owner" },
-    { key: "vlt", rule: "not read", unverified: true,
-      text: "Vehicle location tracking: MoRTH lists a 2022 notification, G.S.R. 617(E) of 3 August 2022, titled for tracking devices on dangerous and hazardous goods vehicles. This tool could not open it: check what it requires" }
+    { key: "vlt", rule: "129(1)(v), as reported", unverified: true, na: true,
+      text: "Vehicle tracking: G.S.R. 617(E) of 3 August 2022 (CMVR Eleventh Amendment Rules, 2022) is reported to insert rule 129(1)(v): an N2 or N3 vehicle carrying dangerous goods must have a vehicle tracking device to AIS 140 (new models made from 1 Sep 2022, existing models from 1 Jan 2023). The gazette text could not be opened here: check it" }
   ];
 
   // Seed rows: identity only, copied from UN Rev. 21 (2019). No emergency text is seeded: Annexure V content
@@ -116,7 +119,8 @@
     { un: "1203", name: "MOTOR SPIRIT or GASOLINE or PETROL", cls: "3", sub: [], pg: "II" },
     { un: "1263", name: PAINT_NAME, cls: "3", sub: [], pg: "II" },
     { un: "1263", name: PAINT_NAME, cls: "3", sub: [], pg: "III" },
-    { un: "1830", name: "SULPHURIC ACID with more than 51 % acid", cls: "8", sub: [], pg: "II" }
+    { un: "1830", name: "SULPHURIC ACID with more than 51 % acid", cls: "8", sub: [], pg: "II" },
+    { un: "1263", name: PAINT_NAME, cls: "3", sub: [], pg: "I" } // last, so the ids of the rows above do not move
   ];
 
   var api = { CMVR: CMVR, UNSRC: UNSRC, UNED: UNED, FIGURES: FIGURES, FIGURE_NOTE: FIGURE_NOTE,

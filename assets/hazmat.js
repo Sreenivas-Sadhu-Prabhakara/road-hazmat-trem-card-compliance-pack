@@ -238,7 +238,7 @@
       } else if (found.length === 1) g = found[0];
       else B.push(n + "UN " + u.un + " has " + found.length + " rows in the table (different packing groups or names): choose one.");
       if (!q.ok) B.push(n + q.error);
-      if (!UNITS[l.unit]) B.push(n + "choose the unit of the quantity.");
+      if (!Object.prototype.hasOwnProperty.call(UNITS, l.unit)) B.push(n + "choose the unit of the quantity.");
       if (str(l.packages) && !/^\d+$/.test(str(l.packages))) B.push(n + "number of packages must be a whole number.");
       if (g) {
         var miss = cardMissing(g);
@@ -253,7 +253,7 @@
 
     // class numbering and figures
     var labels = labelsFor(uniq);
-    if (!s.numbering) D.push("Class numbering for the panel not chosen (UN Model Regulations, or CMVR Table I as printed): see the Rules tab.");
+    if (s.numbering !== "un" && s.numbering !== "cmvr") D.push("Class numbering for the panel not chosen (UN Model Regulations, or CMVR Table I as printed): see the Rules tab.");
     labels.forEach(function (L) { if (L.info && L.info.mismatch) W.push("Class " + L.cls + ": " + L.info.note); });
     var figures = R.FIGURES.map(function (f) {
       var v = s.figures[f.key], conf = !!s.confirmed[f.key];
@@ -270,8 +270,9 @@
     // checks
     var checks = R.CHECKS.map(function (c) {
       var v = trip.checks[c.key] || "";
-      if (!v) B.push("Check not answered: " + c.text + " (rule " + c.rule + ").");
-      if (v === "na") W.push("Marked not applicable by the operator: " + c.text + ".");
+      if (v === "na" && !c.na) B.push("Not applicable is not an answer here: rule " + c.rule + " applies to every goods carriage carrying dangerous goods. " + c.text + ".");
+      else if (v !== "yes" && v !== "na") B.push("Check not answered: " + c.text + " (rule " + c.rule + ").");
+      if (v === "na" && c.na) W.push("Marked not applicable by the operator: " + c.text + ".");
       return { key: c.key, rule: c.rule, text: c.text, value: v, unverified: !!c.unverified };
     });
 
@@ -299,10 +300,12 @@
   function checkState(s) {
     if (!isObj(s) || s.v !== 1) return "this is not a backup from this tool (format tag missing)";
     if (typeof s.seq !== "number" || !isObj(s.settings) || !Array.isArray(s.goods) || !Array.isArray(s.drivers) || !Array.isArray(s.trips)) return "parts of the data are missing";
-    if (!isObj(s.settings.figures) || !isObj(s.settings.confirmed) || ["", "un", "cmvr"].indexOf(s.settings.numbering) < 0 || typeof s.settings.warnDays !== "number") return "the settings are damaged";
-    var bad = s.goods.some(function (g) { return !isObj(g) || !/^\d{4}$/.test(g.un) || !unClass(g.cls) || !Array.isArray(g.sub) || !isObj(g.card) || typeof g.id !== "string"; }) ||
+    if (!isObj(s.settings.figures) || !isObj(s.settings.confirmed) || ["", "un", "cmvr"].indexOf(s.settings.numbering) < 0 || typeof s.settings.warnDays !== "number" ||
+      R.FIGURES.some(function (f) { var v = s.settings.figures[f.key]; return !(Number.isInteger(v) && v > 0) || typeof s.settings.confirmed[f.key] !== "boolean"; })) return "the settings are damaged";
+    var bad = s.goods.some(function (g) { return !isObj(g) || !/^\d{4}$/.test(g.un) || typeof g.name !== "string" || !unClass(g.cls) || !Array.isArray(g.sub) || !g.sub.every(unClass) || !isObj(g.card) || typeof g.id !== "string"; }) ||
       s.drivers.some(function (d) { return !isObj(d) || typeof d.id !== "string" || typeof d.name !== "string"; }) ||
-      s.trips.some(function (t) { return !isObj(t) || typeof t.id !== "string" || !Array.isArray(t.lines) || !isObj(t.checks) || (t.status === "issued" && !isObj(t.snapshot)); });
+      s.trips.some(function (t) { return !isObj(t) || typeof t.id !== "string" || !Array.isArray(t.lines) || !t.lines.every(isObj) || !isObj(t.checks) ||
+        (t.status === "issued" && !(isObj(t.snapshot) && isObj(t.snapshot.trip) && ["blockers", "drafts", "warnings", "creds", "lines", "goods", "labels", "panels", "figures", "checks"].every(function (k) { return Array.isArray(t.snapshot[k]); }))); });
     return bad ? "a row in the data is damaged" : "";
   }
   function parseState(text) {

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Road hazmat TREM card &amp; compliance pack · Open MSME</title>
+  <meta name="description" content="Builds the TREM card, class-label list, emergency panel contents and a per-trip document pack for road transport of dangerous goods in India under CMVR rules 129 to 137, and keeps each driver's hazardous-goods endorsement and training expiry. Free, open source, runs in your browser.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Road hazmat TREM card &amp; compliance pack · Open MSME">
+  <meta property="og:description" content="TREM card, label list, emergency panel and per-trip pack for dangerous goods by road in India (CMVR rules 129 to 137).">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">hazmat TREM pack</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero noprint">
+      <div class="wrap">
+        <div class="eyebrow">Logistics · India</div>
+        <h1>Road hazmat TREM card &amp; compliance pack</h1>
+        <p class="lede">For each trip carrying dangerous goods: the TREM card in the Annexure V headings, the class labels, the emergency panel contents, the driver's licence and training check, and a printable pack, all checked against CMVR rules 129 to 137.</p>
+        <div class="who">
+          <span class="pill">Transporters &amp; tankers</span>
+          <span class="pill reg">CMVR rules 9, 129–137</span>
+          <span class="pill">Data stays in this browser</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="errors noprint" id="broken" hidden>
+        <strong>The data saved in this browser could not be read</strong> (<span id="broken-why"></span>). Nothing has been overwritten.
+        Restore a backup on the Rules &amp; backup tab, or start again with empty tables.
+        <div class="btnrow tight"><button class="btn ghost" id="broken-reset" type="button">Start again (erases the unreadable data)</button></div>
+      </div>
+      <p class="status noprint" id="status" role="status" aria-live="polite"></p>
+
+      <div class="tabs noprint" role="tablist" aria-label="Sections">
+        <button type="button" role="tab" id="tab-trip" data-tab="trip" aria-controls="panel-trip" aria-selected="true">1. Trip pack</button>
+        <button type="button" role="tab" id="tab-goods" data-tab="goods" aria-controls="panel-goods" aria-selected="false">2. Dangerous goods</button>
+        <button type="button" role="tab" id="tab-drivers" data-tab="drivers" aria-controls="panel-drivers" aria-selected="false">3. Drivers</button>
+        <button type="button" role="tab" id="tab-rules" data-tab="rules" aria-controls="panel-rules" aria-selected="false">4. Rules &amp; backup</button>
+      </div>
+
+      <!-- 1. Trip -->
+      <section class="card panel" role="tabpanel" id="panel-trip" aria-labelledby="tab-trip">
+        <div class="noprint">
+          <div class="row2">
+            <div class="field">
+              <label for="trip-pick">Trip</label>
+              <select id="trip-pick"></select>
+            </div>
+            <div class="field btnfield">
+              <button class="btn primary" id="trip-new" type="button">New trip</button>
+            </div>
+          </div>
+          <p class="fine" id="trip-none">No trip yet. Fill in the Dangerous goods and Drivers tabs, then start a trip.</p>
+
+          <form id="trip-form" autocomplete="off" hidden>
+            <fieldset id="trip-fields">
+              <legend class="sr">Trip details</legend>
+              <h3>Trip</h3>
+              <div class="row2">
+                <div class="field"><label for="t-ref">Trip reference <span class="hint">your own</span></label><input type="text" id="t-ref" data-t="ref" placeholder="e.g. your LR or trip number"></div>
+                <div class="field"><label for="t-vehicle">Vehicle registration number</label><input type="text" id="t-vehicle" data-t="vehicle" placeholder="e.g. KA 01 AB 0000"></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label for="t-consignor">Consignor (owner of the goods)</label><input type="text" id="t-consignor" data-t="consignor"></div>
+                <div class="field"><label for="t-consignorPhone">Consignor telephone</label><input type="text" id="t-consignorPhone" data-t="consignorPhone" inputmode="tel"></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label for="t-expertName">Expert to call <span class="hint">if not the consignor</span></label><input type="text" id="t-expertName" data-t="expertName"></div>
+                <div class="field"><label for="t-expertPhone">Expert telephone</label><input type="text" id="t-expertPhone" data-t="expertPhone" inputmode="tel"></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label for="t-emergencyName">Emergency services to contact</label><input type="text" id="t-emergencyName" data-t="emergencyName" placeholder="name as it will appear on the panel"></div>
+                <div class="field"><label for="t-emergencyPhone">Emergency services telephone</label><input type="text" id="t-emergencyPhone" data-t="emergencyPhone" inputmode="tel"></div>
+              </div>
+              <div class="field"><label for="t-consignee">Consignee</label><input type="text" id="t-consignee" data-t="consignee"></div>
+
+              <h3>Route and timetable <span class="hint">rule 132(4): required for every trip</span></h3>
+              <div class="row2">
+                <div class="field"><label for="t-from">Loading point</label><input type="text" id="t-from" data-t="from"></div>
+                <div class="field"><label for="t-to">Destination</label><input type="text" id="t-to" data-t="to"></div>
+              </div>
+              <div class="field"><label for="t-route">Route laid down <span class="hint">roads, towns, halts</span></label><textarea id="t-route" data-t="route" rows="3"></textarea></div>
+              <div class="row3">
+                <div class="field"><label for="t-depart">Departure</label><input type="datetime-local" id="t-depart" data-t="depart"></div>
+                <div class="field"><label for="t-arrive">Arrival at destination</label><input type="datetime-local" id="t-arrive" data-t="arrive"></div>
+                <div class="field"><label for="t-back">Back at base</label><input type="datetime-local" id="t-back" data-t="back"></div>
+              </div>
+
+              <h3>Driver <span class="hint">rules 9 and 132(5)</span></h3>
+              <div class="field"><label for="t-driver">Driver from the register</label><select id="t-driver"></select></div>
+
+              <h3>Goods</h3>
+              <div id="lines"></div>
+              <div class="btnrow tight"><button class="btn ghost small" id="line-add" type="button">Add a line</button></div>
+
+              <h3>Checks before loading</h3>
+              <div id="checks"></div>
+            </fieldset>
+          </form>
+
+          <div id="verdict"></div>
+          <div class="btnrow" id="trip-actions" hidden>
+            <button class="btn primary" id="trip-issue" type="button">Issue pack (freezes it)</button>
+            <button class="btn ghost" id="trip-print" type="button">Print / Save PDF</button>
+            <button class="btn ghost" id="trip-copy" type="button">Copy to a new trip</button>
+            <button class="btn ghost danger" id="trip-delete" type="button">Delete draft</button>
+          </div>
+        </div>
+        <div id="pack" class="pack"></div>
+      </section>
+
+      <!-- 2. Goods -->
+      <section class="card panel" role="tabpanel" id="panel-goods" aria-labelledby="tab-goods" hidden>
+        <h2>Dangerous goods table</h2>
+        <p class="fine">Rows marked <strong>built-in</strong> give only the identity (UN number, proper shipping name, class, subsidiary risk, packing group), copied from the UN Model Regulations, Rev. 21 (2019); the current edition is Rev. 24. Check each one against the consignor's safety data sheet. No emergency text ships with this tool. The TREM card text must come from the consignor's safety data sheet (rule 131(2) and (3) make the consignor responsible for it), so every card stays blocked until you fill it in.</p>
+        <div class="field"><label for="g-find">Find by UN number or name</label><input type="text" id="g-find" placeholder="e.g. 1203 or petrol"></div>
+        <p class="fine" id="g-findmsg" role="status"></p>
+        <table class="tbl" id="g-table">
+          <thead><tr><th>UN</th><th>Proper shipping name</th><th>Class</th><th>PG</th><th>TREM card</th><th><span class="sr">Action</span></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="btnrow tight"><button class="btn ghost" id="g-add" type="button">Add a row</button></div>
+
+        <form id="g-form" class="editor" autocomplete="off" hidden>
+          <h3 id="g-title">Row</h3>
+          <p class="fine" id="g-builtin" hidden>Built-in row: the identity fields are locked to the source they were copied from. To use a different name or class, add your own row.</p>
+          <div class="row3">
+            <div class="field"><label for="g-un">UN number</label><input type="text" id="g-un" inputmode="numeric" placeholder="four digits"></div>
+            <div class="field"><label for="g-cls">Class or division</label><select id="g-cls"></select></div>
+            <div class="field"><label for="g-pg">Packing group</label>
+              <select id="g-pg"><option value="">none</option><option value="I">I</option><option value="II">II</option><option value="III">III</option></select></div>
+          </div>
+          <div class="field"><label for="g-name">Proper shipping name</label><input type="text" id="g-name"></div>
+          <fieldset class="subs"><legend>Subsidiary risks</legend><div id="g-sub" class="subgrid"></div></fieldset>
+          <div class="field"><label for="g-source">Source of this row</label><input type="text" id="g-source" placeholder="e.g. consignor's SDS section 14, revision and date"></div>
+          <div class="field"><label for="g-sds">Safety data sheet the card text comes from</label><input type="text" id="g-sds" placeholder="supplier, product, revision number and date"></div>
+          <h3>TREM card text <span class="hint">Annexure V headings</span></h3>
+          <div id="g-card"></div>
+          <div class="errors" id="g-errors" hidden></div>
+          <div class="btnrow">
+            <button class="btn primary" id="g-save" type="submit">Save row</button>
+            <button class="btn ghost" id="g-cancel" type="button">Cancel</button>
+            <button class="btn ghost danger" id="g-delete" type="button" hidden>Delete row</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 3. Drivers -->
+      <section class="card panel" role="tabpanel" id="panel-drivers" aria-labelledby="tab-drivers" hidden>
+        <h2>Driver register</h2>
+        <p class="fine" id="d-asof"></p>
+        <table class="tbl" id="d-table">
+          <thead><tr><th>Driver</th><th>Licence</th><th>Hazardous-goods endorsement</th><th>Training</th><th><span class="sr">Action</span></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="btnrow tight"><button class="btn ghost" id="d-add" type="button">Add a driver</button></div>
+
+        <form id="d-form" class="editor" autocomplete="off" hidden>
+          <h3 id="d-title">Driver</h3>
+          <div class="row2">
+            <div class="field"><label for="d-name">Name</label><input type="text" id="d-name"></div>
+            <div class="field"><label for="d-dl">Driving licence number</label><input type="text" id="d-dl"></div>
+          </div>
+          <div class="field"><label for="d-dlValidUntil">Licence (transport vehicle) valid until</label><input type="date" id="d-dlValidUntil"></div>
+          <label class="tick"><input type="checkbox" id="d-endorsed"><span>The licence carries the endorsement to drive a goods carriage carrying dangerous or hazardous goods (rule 9(3))</span></label>
+          <div class="row2">
+            <div class="field"><label for="d-endorsedOn">Endorsed on</label><input type="date" id="d-endorsedOn"></div>
+            <div class="field"><label for="d-endorsedBy">Endorsed by <span class="hint">licensing authority</span></label><input type="text" id="d-endorsedBy"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="d-trainingCert">Training certificate number <span class="hint">rule 9(1) course</span></label><input type="text" id="d-trainingCert"></div>
+            <div class="field"><label for="d-trainingInstitute">Training institute</label><input type="text" id="d-trainingInstitute"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="d-trainingOn">Training completed on</label><input type="date" id="d-trainingOn"></div>
+            <div class="field"><label for="d-trainingValidUntil">Certificate valid until</label><input type="date" id="d-trainingValidUntil"></div>
+          </div>
+          <label class="tick"><input type="checkbox" id="d-trainingNoExpiry"><span>The certificate shows no expiry date (tick only if you have checked the certificate)</span></label>
+          <ul class="warns" id="d-warns"></ul>
+          <div class="errors" id="d-errors" hidden></div>
+          <div class="btnrow">
+            <button class="btn primary" id="d-save" type="submit">Save driver</button>
+            <button class="btn ghost" id="d-cancel" type="button">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 4. Rules -->
+      <section class="card panel" role="tabpanel" id="panel-rules" aria-labelledby="tab-rules" hidden>
+        <h2>Rules, figures and backup</h2>
+        <p class="fine">Read on 29 December 2026 from an older consolidated text of the Central Motor Vehicles Rules, 1989 (<a href="https://cgtransport.gov.in/Notification/CMVR_1989.pdf">cgtransport.gov.in</a>). No later amendment to rules 129 to 137 was found, but not every notification could be opened. <strong>Check current rules.</strong> Until every figure below is confirmed and a class numbering is chosen, every pack is stamped DRAFT and cannot be issued.</p>
+
+        <h3>Class number on the emergency panel</h3>
+        <p class="fine">Rule 134(1)(ii) asks for the UN class number "as given in Column 1, Table 1" of rule 137. In the copy read, Table I numbers <strong>non-flammable gases 2.1 and inflammable gases 2.2</strong>, which is the reverse of the UN Model Regulations (2.1 flammable, 2.2 non-flammable, non-toxic). Its 6.2 is "Harmful substances" and its 6.3 is "Infectious substances" (6.2 in UN), and it has no class 9. The tool will not choose for you.</p>
+        <div class="field"><label for="r-numbering">Number to print on the panel</label>
+          <select id="r-numbering">
+            <option value="">— not chosen: packs stay DRAFT —</option>
+            <option value="un">UN Model Regulations numbering (the pack notes the Table I number where it differs)</option>
+            <option value="cmvr">CMVR Table I numbering as printed (the pack notes the UN number where it differs)</option>
+          </select></div>
+        <table class="tbl" id="r-classes">
+          <thead><tr><th>UN class</th><th>UN name</th><th>CMVR Table I entry (matched by name)</th><th>Label in Table I</th></tr></thead>
+          <tbody></tbody>
+        </table>
+
+        <h3>Panel sizes <span class="hint">check current rules</span></h3>
+        <div id="r-figures"></div>
+        <p class="fine" id="r-fignote"></p>
+
+        <h3>Driver register warning</h3>
+        <div class="field"><label for="r-warn">Warn this many days before a licence or certificate expires <span class="hint">your choice, not a rule</span></label><input type="text" id="r-warn" inputmode="numeric"></div>
+
+        <h3>Backup</h3>
+        <p class="fine">Everything is saved only in this browser on this device (localStorage), and it does not sync to other devices or browsers. Anyone who uses this browser profile can read it, including drivers' licence numbers. Keep a backup file. The file name holds only the date.</p>
+        <div class="btnrow tight">
+          <button class="btn ghost" id="b-export" type="button">Download backup</button>
+          <span class="btn ghost filebtn"><span>Restore a backup…</span><input type="file" id="b-import" accept="application/json,.json" aria-label="Restore a backup file"></span>
+        </div>
+        <p class="fine" id="b-msg" role="status"></p>
+      </section>
+
+      <section class="prose noprint">
+        <h2>How it works</h2>
+        <p>A trip pack is built from three tables you keep: the dangerous goods (with the TREM card text from each consignor's safety data sheet), the drivers, and the rule figures. Each trip names its vehicle, consignor, emergency contacts, route and timetable (rule 132(4)), its driver and its goods. The tool then works out:</p>
+        <ul>
+          <li><strong>The TREM card</strong> for each substance, under the Annexure V headings: cargo, nature of hazard, protective devices, emergency action ("Notify police and fire brigade immediately"), spillage, fire, first-aid, and additional information.</li>
+          <li><strong>The class labels</strong>: one for each primary class on board and one for each subsidiary risk. Rule 129(1)(iii) asks for both labels on packages whose goods present two hazards.</li>
+          <li><strong>The emergency information panel</strong> for both sides and the rear (rule 134): technical name, class number, class label, emergency services and the consignor or expert, with the minimum sizes from the Rules tab.</li>
+          <li><strong>The driver check</strong>: licence, hazardous-goods endorsement (rule 9(3)) and training certificate (rule 9(1)), each judged against the <em>return</em> date. A credential that runs out mid-trip fails, and a blank date never counts as valid.</li>
+        </ul>
+        <p>Anything missing is listed, and the pack cannot be issued until the list is empty. <strong>Issue</strong> freezes the pack: later edits to the tables do not change a pack already handed to a driver. Print it, or use the print dialog's "Save as PDF".</p>
+        <details class="assumptions">
+          <summary>Worked example (made up, do not copy its figures)</summary>
+          <p>A tanker leaves at 06:00 on 5 January 2027 with 12,000 litres of UN 1203 (motor spirit, class 3, packing group II), arrives at 10:00 and is back at 18:00 on 6 January. The driver's licence is valid until 30 June 2027. He was endorsed for hazardous goods on 1 February 2024, and his training certificate is valid until 9 January 2027. Every credential runs past 6 January, so the driver check passes. Move the return to 10 January and the training certificate fails with "expires during the trip". The label list holds one class 3 label. The panel shows class 3 under either numbering, because Table I and UN agree for class 3. With LPG (UN 1075, UN class 2.1) instead, the pack notes that Table I numbers inflammable gases 2.2.</p>
+        </details>
+        <div class="note">This tool checks a pack against the rule text it was built from. It does not make a trip compliant, and it does not replace the consignor's safety data sheet or a current copy of the rules. Other tools: <a href="https://sreenivas-sadhu-prabhakara.github.io/fleet-doc-expiry-vault/">Fleet Document Expiry Vault</a> for vehicle papers, and <a href="https://sreenivas-sadhu-prabhakara.github.io/digital-consignment-note-bilty-lr/">Digital Consignment Note</a> for the LR.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/rules.js"></script>
+  <script src="assets/hazmat.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
